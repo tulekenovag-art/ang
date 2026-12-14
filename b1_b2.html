@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaStep — Интерактивный тренажер английских слов B1–B2 (Перевод, Синонимы, Антонимы)</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифта Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Иконки Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Плавное появление элементов обратной связи */
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-feedback {
+            animation: slideDown 0.22s ease-out forwards;
+        }
+        /* Скрытие скроллбара для горизонтальной навигации на мобильных */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- Верхняя шапка и навигация по 5 блокам -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Логотип -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+                            L
+                        </div>
+                        <div>
+                            <span class="font-bold text-lg tracking-tight text-slate-900">LinguaStep</span>
+                            <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                                300 слов B1–B2 • Синонимы и Антонимы A1–A2
+                            </span>
+                        </div>
+                    </div>
+                    <!-- Общий бейдж прогресса для мобильных -->
+                    <div id="mobile-score-badge" class="md:hidden text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                        Блок 0
+                    </div>
+                </div>
+
+                <!-- Вкладки блоков (0, 1, 2, 3, 4) -->
+                <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0" aria-label="Разделы обучения">
+                    <button onclick="switchBlock(0)" id="nav-btn-0" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-indigo-100 text-indigo-700">0</span>
+                        <span>Словарь (300)</span>
+                    </button>
+                    <button onclick="switchBlock(1)" id="nav-btn-1" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700">1</span>
+                        <span>B1–B2 Выбор</span>
+                    </button>
+                    <button onclick="switchBlock(2)" id="nav-btn-2" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700">2</span>
+                        <span>B1–B2 Ввод</span>
+                    </button>
+                    <button onclick="switchBlock(3)" id="nav-btn-3" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700">3</span>
+                        <span>Синонимы (A1→B2)</span>
+                    </button>
+                    <button onclick="switchBlock(4)" id="nav-btn-4" class="nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700">4</span>
+                        <span>Антонимы (A1→B2)</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Основной контейнер -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- Заголовок текущего блока и описание -->
+        <section class="mb-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="block-badge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700">
+                            Блок 0 • Ознакомление
+                        </span>
+                        <span id="block-level-tag" class="text-xs font-medium px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                            Уровень B1–B2 • База 300 слов
+                        </span>
+                    </div>
+                    <h1 id="block-title" class="text-xl sm:text-2xl font-bold text-slate-900">
+                        Ознакомительный словарь B1–B2
+                    </h1>
+                    <p id="block-description" class="text-sm text-slate-600 mt-1 max-w-2xl">
+                        Изучите 20 слов текущей партии (перевод на русский и транскрипция), запомните их и переходите к тренировке в Блоке 1.
+                    </p>
+                </div>
+
+                <!-- Блок статистики в реальном времени (для блоков 1–4) -->
+                <div id="stats-panel" class="hidden flex items-center gap-2 sm:gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80 shrink-0">
+                    <div class="text-center px-2.5">
+                        <div class="text-xs text-slate-500 font-medium">Отвечено</div>
+                        <div class="text-base sm:text-lg font-bold text-slate-800"><span id="stat-answered">0</span>/20</div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div class="text-center px-2.5">
+                        <div class="text-xs text-emerald-600 font-medium">Верно</div>
+                        <div id="stat-correct" class="text-base sm:text-lg font-bold text-emerald-600">0</div>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div class="text-center px-2.5">
+                        <div class="text-xs text-rose-600 font-medium">Ошибки</div>
+                        <div id="stat-wrong" class="text-base sm:text-lg font-bold text-rose-600">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Панель управления режимами: По порядку / Вперемешку, выбор партии, сброс -->
+            <div class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <!-- Переключатель режима (По порядку / Вперемешку) -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/60">
+                        <button onclick="setMode('sequential')" id="mode-btn-seq" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                            По порядку (по 20)
+                        </button>
+                        <button onclick="setMode('random')" id="mode-btn-rnd" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+                            Вперемешку (20 слов)
+                        </button>
+                    </div>
+
+                    <!-- Селектор партии (активен в режиме "По порядку") -->
+                    <div id="batch-selector-wrapper" class="flex items-center gap-1.5">
+                        <button onclick="changeBatch(-1)" title="Предыдущая партия" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <select id="batch-select" onchange="selectBatch(this.value)" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-800 outline-none focus:border-indigo-500 cursor-pointer">
+                            <!-- Заполняется через JS -->
+                        </select>
+                        <button onclick="changeBatch(1)" title="Следующая партия" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Кнопка перемешивания (активна в режиме "Вперемешку") -->
+                    <button onclick="reshuffleCurrent()" id="reshuffle-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-semibold transition">
+                        <i data-lucide="shuffle" class="w-4 h-4"></i>
+                        <span>Новая случайная двадцатка</span>
+                    </button>
+
+                    <!-- Опциональный переключатель формата ответа для Блоков 3 и 4 (Варианты / Ручной ввод) -->
+                    <div id="submode-wrapper" class="hidden inline-flex rounded-xl bg-indigo-50/70 p-1 border border-indigo-200/70">
+                        <button onclick="setSubMode('choice')" id="submode-btn-choice" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all">
+                            Выбор B1–B2
+                        </button>
+                        <button onclick="setSubMode('input')" id="submode-btn-input" class="px-3 py-1 rounded-lg text-xs font-semibold transition-all">
+                            Ввод B1–B2
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Правые кнопки: Сброс ответов / Показать подсказки в Блоке 0 / Переход к следующему блоку -->
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleHideTranslations()" id="toggle-blur-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+                        <i data-lucide="eye-off" class="w-4 h-4"></i>
+                        <span id="toggle-blur-text">Скрыть перевод (самопроверка)</span>
+                    </button>
+
+                    <button onclick="retryMistakes()" id="retry-mistakes-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                        <span id="retry-mistakes-text">Перепройти ошибки</span>
+                    </button>
+
+                    <button onclick="exitMistakesMode()" id="exit-mistakes-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs sm:text-sm font-semibold transition">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Вернуться ко всем 20 словам</span>
+                    </button>
+
+                    <button onclick="resetCurrentExercise()" id="reset-btn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Сбросить ответы</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Прогресс-бар партии -->
+        <div id="progress-bar-container" class="hidden mb-6 bg-white rounded-xl p-3 border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                <span id="progress-label">Прогресс текущей двадцатки</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar-fill" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- Рабочая область для отображения карточек -->
+        <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Карточки генерируются через JS -->
+        </div>
+
+        <!-- Нижняя панель навигации между блоками -->
+        <div id="bottom-cta-panel" class="mt-8 bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-center sm:text-left">
+                <h3 id="cta-title" class="font-bold text-slate-900 text-base">Готовы проверить знания?</h3>
+                <p id="cta-subtitle" class="text-sm text-slate-600">Переходите к Блоку 1 и закрепите эти слова в тесте с выбором ответа.</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <button onclick="retryMistakes()" id="retry-mistakes-footer-btn" class="hidden px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span id="retry-mistakes-footer-text">Перепройти только ошибки</span>
+                </button>
+                <button onclick="nextBatchAndScroll()" id="next-batch-footer-btn" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+                    Следующие 20 слов →
+                </button>
+                <button onclick="goToNextBlock()" id="next-block-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <span id="next-block-btn-text">Перейти к Блоку 1 (Тест с выбором)</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Футер -->
+    <footer class="mt-auto py-6 text-center text-xs text-slate-400 border-t border-slate-200/60 bg-white">
+        <div class="max-w-6xl mx-auto px-4">
+            LinguaStep • Единая база из 300 слов уровня B1–B2 с синонимами и антонимами A1–A2 • Мгновенная проверка ответов
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. ЕДИНАЯ БАЗА ДАННЫХ: 300 УНИКАЛЬНЫХ СЛОВ УРОВНЯ B1–B2 (БЛОК 0)
+        // Каждое слово содержит: en (B1-B2), ru, tr, pos, syn_a1 (A1-A2), ant_a1 (A1-A2)
+        // =========================================================================
+        const WORDS_B1_B2 = [
+            // Партия 1 (1-20)
+            { id: 1, en: "abandon", ru: "покидать, оставлять", tr: "/əˈbændən/", pos: "глаг.", syn_a1: "leave", ant_a1: "keep / stay" },
+            { id: 2, en: "ability", ru: "способность, умение", tr: "/əˈbɪləti/", pos: "сущ.", syn_a1: "skill", ant_a1: "weakness" },
+            { id: 3, en: "abroad", ru: "за границей", tr: "/əˈbrɔːd/", pos: "нареч.", syn_a1: "overseas / away", ant_a1: "at home" },
+            { id: 4, en: "absorb", ru: "поглощать, впитывать", tr: "/əbˈzɔːb/", pos: "глаг.", syn_a1: "take in", ant_a1: "give out" },
+            { id: 5, en: "abstract", ru: "абстрактный, отвлеченный", tr: "/ˈæbstrækt/", pos: "прил.", syn_a1: "not real / general", ant_a1: "real / clear" },
+            { id: 6, en: "abundant", ru: "обильный, богатый", tr: "/əˈbʌndənt/", pos: "прил.", syn_a1: "a lot of / plenty", ant_a1: "few / rare" },
+            { id: 7, en: "academic", ru: "академический, учебный", tr: "/ˌækəˈdemɪk/", pos: "прил.", syn_a1: "school / study", ant_a1: "practical" },
+            { id: 8, en: "accelerate", ru: "ускорять(ся)", tr: "/əkˈseləreɪt/", pos: "глаг.", syn_a1: "speed up / go faster", ant_a1: "slow down" },
+            { id: 9, en: "accessible", ru: "доступный", tr: "/əkˈsesəbl/", pos: "прил.", syn_a1: "open / easy to reach", ant_a1: "closed / hard to reach" },
+            { id: 10, en: "accommodate", ru: "размещать, приспосабливать", tr: "/əˈkɒmədeɪt/", pos: "глаг.", syn_a1: "house / fit", ant_a1: "turn away" },
+            { id: 11, en: "accompany", ru: "сопровождать", tr: "/əˈkʌmpəni/", pos: "глаг.", syn_a1: "go with", ant_a1: "leave alone" },
+            { id: 12, en: "accomplish", ru: "выполнять, достигать", tr: "/əˈkʌmplɪʃ/", pos: "глаг.", syn_a1: "finish / do", ant_a1: "fail" },
+            { id: 13, en: "accountant", ru: "бухгалтер", tr: "/əˈkaʊntənt/", pos: "сущ.", syn_a1: "money worker", ant_a1: "client" },
+            { id: 14, en: "accurate", ru: "точный, правильный", tr: "/ˈækjərət/", pos: "прил.", syn_a1: "exact / right", ant_a1: "wrong" },
+            { id: 15, en: "accuse", ru: "обвинять", tr: "/əˈkjuːz/", pos: "глаг.", syn_a1: "blame", ant_a1: "defend / forgive" },
+            { id: 16, en: "achieve", ru: "достигать, добиваться", tr: "/əˈtʃiːv/", pos: "глаг.", syn_a1: "get / succeed", ant_a1: "lose / fail" },
+            { id: 17, en: "acknowledge", ru: "признавать, подтверждать", tr: "/əkˈnɒlɪdʒ/", pos: "глаг.", syn_a1: "accept / say yes", ant_a1: "refuse / say no" },
+            { id: 18, en: "acquire", ru: "приобретать, получать", tr: "/əˈkwaɪə/", pos: "глаг.", syn_a1: "get / buy", ant_a1: "lose / sell" },
+            { id: 19, en: "adapt", ru: "адаптироваться, приспосабливаться", tr: "/əˈdæpt/", pos: "глаг.", syn_a1: "change / fit in", ant_a1: "stay the same" },
+            { id: 20, en: "adequate", ru: "достаточный, адекватный", tr: "/ˈædɪkwət/", pos: "прил.", syn_a1: "enough / okay", ant_a1: "not enough" },
+
+            // Партия 2 (21-40)
+            { id: 21, en: "adjust", ru: "регулировать, настраивать", tr: "/əˈdʒʌst/", pos: "глаг.", syn_a1: "fix / change", ant_a1: "break" },
+            { id: 22, en: "admire", ru: "восхищаться, любоваться", tr: "/ədˈmaɪə/", pos: "глаг.", syn_a1: "like a lot / love", ant_a1: "hate" },
+            { id: 23, en: "admit", ru: "признавать, допускать", tr: "/ədˈmɪt/", pos: "глаг.", syn_a1: "agree / let in", ant_a1: "disagree / shut out" },
+            { id: 24, en: "adopt", ru: "усыновлять; принимать (идею)", tr: "/əˈdɒpt/", pos: "глаг.", syn_a1: "take / choose", ant_a1: "give up" },
+            { id: 25, en: "advance", ru: "продвижение, прогресс", tr: "/ədˈvɑːns/", pos: "сущ.", syn_a1: "step forward", ant_a1: "step back" },
+            { id: 26, en: "advantage", ru: "преимущество, выгода", tr: "/ədˈvɑːntɪdʒ/", pos: "сущ.", syn_a1: "good point / plus", ant_a1: "bad point / problem" },
+            { id: 27, en: "adventure", ru: "приключение", tr: "/ədˈventʃə/", pos: "сущ.", syn_a1: "exciting trip", ant_a1: "boring routine" },
+            { id: 28, en: "advertise", ru: "рекламировать", tr: "/ˈædvətaɪz/", pos: "глаг.", syn_a1: "show / promote", ant_a1: "hide" },
+            { id: 29, en: "advocate", ru: "защищать, отстаивать", tr: "/ˈædvəkeɪt/", pos: "глаг.", syn_a1: "support / speak for", ant_a1: "be against" },
+            { id: 30, en: "affect", ru: "влиять, воздействовать", tr: "/əˈfekt/", pos: "глаг.", syn_a1: "change / touch", ant_a1: "leave alone" },
+            { id: 31, en: "afford", ru: "позволить себе (по средствам)", tr: "/əˈfɔːd/", pos: "глаг.", syn_a1: "have money for", ant_a1: "be too poor for" },
+            { id: 32, en: "agency", ru: "агентство", tr: "/ˈeɪdʒənsi/", pos: "сущ.", syn_a1: "office / company", ant_a1: "one person" },
+            { id: 33, en: "agenda", ru: "повестка дня", tr: "/əˈdʒendə/", pos: "сущ.", syn_a1: "plan / list", ant_a1: "no plan" },
+            { id: 34, en: "aggressive", ru: "агрессивный, напористый", tr: "/əˈɡresɪv/", pos: "прил.", syn_a1: "angry / fighting", ant_a1: "friendly / calm" },
+            { id: 35, en: "agriculture", ru: "сельское хозяйство", tr: "/ˈæɡrɪkʌltʃə/", pos: "сущ.", syn_a1: "farming", ant_a1: "city industry" },
+            { id: 36, en: "ambition", ru: "амбиция, стремление", tr: "/æmˈbɪʃn/", pos: "сущ.", syn_a1: "big dream / goal", ant_a1: "laziness" },
+            { id: 37, en: "amend", ru: "исправлять, вносить поправки", tr: "/əˈmend/", pos: "глаг.", syn_a1: "correct / fix", ant_a1: "ruin" },
+            { id: 38, en: "amount", ru: "количество, сумма", tr: "/əˈmaʊnt/", pos: "сущ.", syn_a1: "number / total", ant_a1: "nothing / zero" },
+            { id: 39, en: "analyze", ru: "анализировать", tr: "/ˈænəlaɪz/", pos: "глаг.", syn_a1: "study / look closely", ant_a1: "guess" },
+            { id: 40, en: "ancestor", ru: "предок", tr: "/ˈænsestə/", pos: "сущ.", syn_a1: "old relative", ant_a1: "child / grandchild" },
+
+            // Партия 3 (41-60)
+            { id: 41, en: "ancient", ru: "древний, античный", tr: "/ˈeɪnʃənt/", pos: "прил.", syn_a1: "very old", ant_a1: "new / modern" },
+            { id: 42, en: "anniversary", ru: "годовщина, юбилей", tr: "/ˌænɪˈvɜːsəri/", pos: "сущ.", syn_a1: "yearly special day", ant_a1: "normal day" },
+            { id: 43, en: "announce", ru: "объявлять, анонсировать", tr: "/əˈnaʊns/", pos: "глаг.", syn_a1: "tell everyone", ant_a1: "keep secret" },
+            { id: 44, en: "annoy", ru: "раздражать, надоедать", tr: "/əˈnɔɪ/", pos: "глаг.", syn_a1: "make angry / bother", ant_a1: "make happy / please" },
+            { id: 45, en: "annual", ru: "ежегодный", tr: "/ˈænjuəl/", pos: "прил.", syn_a1: "every year", ant_a1: "every day" },
+            { id: 46, en: "anticipate", ru: "ожидать, предвидеть", tr: "/ænˈtɪsɪpeɪt/", pos: "глаг.", syn_a1: "wait for / expect", ant_a1: "be surprised by" },
+            { id: 47, en: "anxiety", ru: "тревога, беспокойство", tr: "/æŋˈzaɪəti/", pos: "сущ.", syn_a1: "worry / fear", ant_a1: "peace / calm" },
+            { id: 48, en: "apologize", ru: "извиняться", tr: "/əˈpɒlədʒaɪz/", pos: "глаг.", syn_a1: "say sorry", ant_a1: "blame" },
+            { id: 49, en: "apparent", ru: "очевидный, явный", tr: "/əˈpærənt/", pos: "прил.", syn_a1: "clear / easy to see", ant_a1: "hidden / unclear" },
+            { id: 50, en: "appeal", ru: "призыв; привлекательность", tr: "/əˈpiːl/", pos: "сущ.", syn_a1: "ask / charm", ant_a1: "dislike" },
+            { id: 51, en: "application", ru: "заявление; приложение", tr: "/ˌæplɪˈkeɪʃn/", pos: "сущ.", syn_a1: "form / request", ant_a1: "answer" },
+            { id: 52, en: "appoint", ru: "назначать (на должность)", tr: "/əˈpɔɪnt/", pos: "глаг.", syn_a1: "choose / name", ant_a1: "fire / send away" },
+            { id: 53, en: "appreciate", ru: "ценить, быть признательным", tr: "/əˈpriːʃieɪt/", pos: "глаг.", syn_a1: "thank / value", ant_a1: "forget / dislike" },
+            { id: 54, en: "approach", ru: "подход; приближаться", tr: "/əˈprəʊtʃ/", pos: "сущ./гл.", syn_a1: "come near / way", ant_a1: "go away" },
+            { id: 55, en: "appropriate", ru: "подходящий, уместный", tr: "/əˈprəʊpriət/", pos: "прил.", syn_a1: "right / good for", ant_a1: "wrong / bad for" },
+            { id: 56, en: "approval", ru: "одобрение, разрешение", tr: "/əˈpruːvl/", pos: "сущ.", syn_a1: "yes / agreement", ant_a1: "no / refusal" },
+            { id: 57, en: "approximate", ru: "приблизительный", tr: "/əˈprɒksɪmət/", pos: "прил.", syn_a1: "almost / around", ant_a1: "exact" },
+            { id: 58, en: "architect", ru: "архитектор", tr: "/ˈɑːkɪtekt/", pos: "сущ.", syn_a1: "building designer", ant_a1: "builder" },
+            { id: 59, en: "argue", ru: "спорить, аргументировать", tr: "/ˈɑːɡjuː/", pos: "глаг.", syn_a1: "fight with words", ant_a1: "agree" },
+            { id: 60, en: "arise", ru: "возникать, появляться", tr: "/əˈraɪz/", pos: "глаг.", syn_a1: "happen / start", ant_a1: "end / stop" },
+
+            // Партия 4 (61-80)
+            { id: 61, en: "arrange", ru: "организовывать, договариваться", tr: "/əˈreɪndʒ/", pos: "глаг.", syn_a1: "plan / set up", ant_a1: "mess up / cancel" },
+            { id: 62, en: "arrest", ru: "арестовывать", tr: "/əˈrest/", pos: "глаг.", syn_a1: "catch (by police)", ant_a1: "let go / free" },
+            { id: 63, en: "artificial", ru: "искусственный", tr: "/ˌɑːtɪˈfɪʃl/", pos: "прил.", syn_a1: "not natural / fake", ant_a1: "natural / real" },
+            { id: 64, en: "ashamed", ru: "пристыженный, испытывающий стыд", tr: "/əˈʃeɪmd/", pos: "прил.", syn_a1: "sorry / red-faced", ant_a1: "proud" },
+            { id: 65, en: "aspect", ru: "аспект, сторона", tr: "/ˈæspekt/", pos: "сущ.", syn_a1: "part / side", ant_a1: "whole" },
+            { id: 66, en: "assess", ru: "оценивать, определять", tr: "/əˈses/", pos: "глаг.", syn_a1: "check / test", ant_a1: "skip" },
+            { id: 67, en: "assign", ru: "назначать, поручать", tr: "/əˈsaɪn/", pos: "глаг.", syn_a1: "give a job", ant_a1: "take away" },
+            { id: 68, en: "assist", ru: "помогать, содействовать", tr: "/əˈsɪst/", pos: "глаг.", syn_a1: "help", ant_a1: "stop / block" },
+            { id: 69, en: "associate", ru: "ассоциировать, связывать", tr: "/əˈsəʊsieɪt/", pos: "глаг.", syn_a1: "connect / join", ant_a1: "separate" },
+            { id: 70, en: "assume", ru: "предполагать, допускать", tr: "/əˈsjuːm/", pos: "глаг.", syn_a1: "think / guess", ant_a1: "know for sure" },
+            { id: 71, en: "assure", ru: "уверять, гарантировать", tr: "/əˈʃʊə/", pos: "глаг.", syn_a1: "promise", ant_a1: "make unsure" },
+            { id: 72, en: "atmosphere", ru: "атмосфера, обстановка", tr: "/ˈætməsfɪə/", pos: "сущ.", syn_a1: "air / mood", ant_a1: "empty space" },
+            { id: 73, en: "attach", ru: "прикреплять, прилагать", tr: "/əˈtætʃ/", pos: "глаг.", syn_a1: "join / put on", ant_a1: "take off" },
+            { id: 74, en: "attempt", ru: "попытка; пытаться", tr: "/əˈtempt/", pos: "сущ./гл.", syn_a1: "try", ant_a1: "give up" },
+            { id: 75, en: "attend", ru: "посещать, присутствовать", tr: "/əˈtend/", pos: "глаг.", syn_a1: "go to / be at", ant_a1: "miss / stay away" },
+            { id: 76, en: "attitude", ru: "отношение, позиция", tr: "/ˈætɪtjuːd/", pos: "сущ.", syn_a1: "feeling / view", ant_a1: "no opinion" },
+            { id: 77, en: "attract", ru: "привлекать, притягивать", tr: "/əˈtrækt/", pos: "глаг.", syn_a1: "draw / interest", ant_a1: "push away / bore" },
+            { id: 78, en: "audience", ru: "аудитория, публика", tr: "/ˈɔːdiəns/", pos: "сущ.", syn_a1: "watchers / listeners", ant_a1: "actors / speakers" },
+            { id: 79, en: "authority", ru: "власть; авторитет", tr: "/ɔːˈθɒrəti/", pos: "сущ.", syn_a1: "power / control", ant_a1: "weakness" },
+            { id: 80, en: "available", ru: "доступный, свободный", tr: "/əˈveɪləbl/", pos: "прил.", syn_a1: "free / ready", ant_a1: "busy / taken" },
+
+            // Партия 5 (81-100)
+            { id: 81, en: "average", ru: "средний, обычный", tr: "/ˈævərɪdʒ/", pos: "прил.", syn_a1: "normal / usual", ant_a1: "special / best" },
+            { id: 82, en: "avoid", ru: "избегать", tr: "/əˈvɔɪd/", pos: "глаг.", syn_a1: "stay away from", ant_a1: "meet / face" },
+            { id: 83, en: "aware", ru: "осведомленный, знающий", tr: "/əˈweə/", pos: "прил.", syn_a1: "knowing", ant_a1: "not knowing" },
+            { id: 84, en: "awkward", ru: "неловкий, неудобный", tr: "/ˈɔːkwəd/", pos: "прил.", syn_a1: "uncomfortable / shy", ant_a1: "easy / smooth" },
+            { id: 85, en: "background", ru: "фон; происхождение, опыт", tr: "/ˈbækɡraʊnd/", pos: "сущ.", syn_a1: "past / history", ant_a1: "future / front" },
+            { id: 86, en: "barrier", ru: "барьер, преграда", tr: "/ˈbæriə/", pos: "сущ.", syn_a1: "wall / block", ant_a1: "open door / path" },
+            { id: 87, en: "behavior", ru: "поведение", tr: "/bɪˈheɪvjə/", pos: "сущ.", syn_a1: "actions / way of acting", ant_a1: "inaction" },
+            { id: 88, en: "benefit", ru: "польза, выгода", tr: "/ˈbenɪfɪt/", pos: "сущ.", syn_a1: "help / good thing", ant_a1: "harm / loss" },
+            { id: 89, en: "betray", ru: "предавать, изменять", tr: "/bɪˈtreɪ/", pos: "глаг.", syn_a1: "cheat / trick", ant_a1: "protect / help" },
+            { id: 90, en: "beyond", ru: "за пределами, сверх", tr: "/bɪˈjɒnd/", pos: "предл.", syn_a1: "further than / outside", ant_a1: "inside / near" },
+            { id: 91, en: "blame", ru: "винить, обвинять", tr: "/bleɪm/", pos: "глаг.", syn_a1: "say it is your fault", ant_a1: "thank / forgive" },
+            { id: 92, en: "boost", ru: "повышать, стимулировать", tr: "/buːst/", pos: "глаг.", syn_a1: "lift / push up", ant_a1: "lower / push down" },
+            { id: 93, en: "border", ru: "граница", tr: "/ˈbɔːdə/", pos: "сущ.", syn_a1: "edge / line", ant_a1: "center / middle" },
+            { id: 94, en: "bother", ru: "беспокоить, утруждать", tr: "/ˈbɒðə/", pos: "глаг.", syn_a1: "trouble / worry", ant_a1: "help / comfort" },
+            { id: 95, en: "branch", ru: "ветвь; филиал", tr: "/brɑːntʃ/", pos: "сущ.", syn_a1: "part / local office", ant_a1: "main office / trunk" },
+            { id: 96, en: "breathe", ru: "дышать", tr: "/briːð/", pos: "глаг.", syn_a1: "take air in", ant_a1: "hold breath" },
+            { id: 97, en: "brief", ru: "краткий, недолгий", tr: "/briːf/", pos: "прил.", syn_a1: "short", ant_a1: "long" },
+            { id: 98, en: "brilliant", ru: "блестящий, гениальный", tr: "/ˈbrɪljənt/", pos: "прил.", syn_a1: "very clever / great", ant_a1: "stupid / bad" },
+            { id: 99, en: "broadcast", ru: "транслировать, вещать", tr: "/ˈbrɔːdkɑːst/", pos: "глаг.", syn_a1: "show on TV / radio", ant_a1: "keep quiet" },
+            { id: 100, en: "budget", ru: "бюджет", tr: "/ˈbʌdʒɪt/", pos: "сущ.", syn_a1: "money plan", ant_a1: "free spending" },
+
+            // Партия 6 (101-120)
+            { id: 101, en: "burden", ru: "бремя, ноша", tr: "/ˈbɜːdn/", pos: "сущ.", syn_a1: "heavy load / problem", ant_a1: "help / relief" },
+            { id: 102, en: "calculate", ru: "вычислять, рассчитывать", tr: "/ˈkælkjuleɪt/", pos: "глаг.", syn_a1: "count / add up", ant_a1: "guess" },
+            { id: 103, en: "campaign", ru: "кампания, акция", tr: "/kæmˈpeɪn/", pos: "сущ.", syn_a1: "planned action", ant_a1: "rest / inaction" },
+            { id: 104, en: "candidate", ru: "кандидат", tr: "/ˈkændɪdət/", pos: "сущ.", syn_a1: "person trying for job", ant_a1: "boss / judge" },
+            { id: 105, en: "capable", ru: "способный (на что-либо)", tr: "/ˈkeɪpəbl/", pos: "прил.", syn_a1: "able / good at", ant_a1: "unable" },
+            { id: 106, en: "capacity", ru: "вместимость, мощность", tr: "/kəˈpæsəti/", pos: "сущ.", syn_a1: "size / space", ant_a1: "emptiness" },
+            { id: 107, en: "capture", ru: "захватывать, поймать", tr: "/ˈkæptʃə/", pos: "глаг.", syn_a1: "catch", ant_a1: "free / let go" },
+            { id: 108, en: "career", ru: "карьера", tr: "/kəˈrɪə/", pos: "сущ.", syn_a1: "work life / job", ant_a1: "free time / holiday" },
+            { id: 109, en: "cautious", ru: "осторожный, осмотрительный", tr: "/ˈkɔːʃəs/", pos: "прил.", syn_a1: "careful", ant_a1: "careless" },
+            { id: 110, en: "celebrate", ru: "праздновать", tr: "/ˈselɪbreɪt/", pos: "глаг.", syn_a1: "have a party", ant_a1: "cry / be sad" },
+            { id: 111, en: "challenge", ru: "вызов, сложная задача", tr: "/ˈtʃælɪndʒ/", pos: "сущ.", syn_a1: "hard test / task", ant_a1: "easy job" },
+            { id: 112, en: "characteristic", ru: "характеристика, черта", tr: "/ˌkærəktəˈrɪstɪk/", pos: "сущ.", syn_a1: "quality / mark", ant_a1: "difference" },
+            { id: 113, en: "charity", ru: "благотворительность", tr: "/ˈtʃærəti/", pos: "сущ.", syn_a1: "giving to poor", ant_a1: "greed / taking" },
+            { id: 114, en: "circumstance", ru: "обстоятельство, случай", tr: "/ˈsɜːkəmstəns/", pos: "сущ.", syn_a1: "situation / fact", ant_a1: "imagination" },
+            { id: 115, en: "citizen", ru: "гражданин", tr: "/ˈsɪtɪzn/", pos: "сущ.", syn_a1: "local person", ant_a1: "tourist / visitor" },
+            { id: 116, en: "claim", ru: "утверждать, заявлять", tr: "/kleɪm/", pos: "глаг.", syn_a1: "say / ask for", ant_a1: "give up" },
+            { id: 117, en: "clarify", ru: "прояснять, уточнять", tr: "/ˈklærəfaɪ/", pos: "глаг.", syn_a1: "make clear / explain", ant_a1: "confuse" },
+            { id: 118, en: "collapse", ru: "рушиться, обваливаться", tr: "/kəˈlæps/", pos: "глаг.", syn_a1: "fall down", ant_a1: "stand up / build" },
+            { id: 119, en: "colleague", ru: "коллега", tr: "/ˈkɒliːɡ/", pos: "сущ.", syn_a1: "workmate", ant_a1: "competitor" },
+            { id: 120, en: "combine", ru: "объединять, сочетать", tr: "/kəmˈbaɪn/", pos: "глаг.", syn_a1: "mix / put together", ant_a1: "divide / split" },
+
+            // Партия 7 (121-140)
+            { id: 121, en: "comfort", ru: "комфорт, утешение", tr: "/ˈkʌmfət/", pos: "сущ.", syn_a1: "ease / rest", ant_a1: "pain / discomfort" },
+            { id: 122, en: "command", ru: "команда; приказывать", tr: "/kəˈmɑːnd/", pos: "сущ./гл.", syn_a1: "order / tell to do", ant_a1: "follow / obey" },
+            { id: 123, en: "commercial", ru: "коммерческий", tr: "/kəˈmɜːʃl/", pos: "прил.", syn_a1: "business / for money", ant_a1: "free / charity" },
+            { id: 124, en: "commit", ru: "совершать; посвящать себя", tr: "/kəˈmɪt/", pos: "глаг.", syn_a1: "do / promise", ant_a1: "stop / avoid" },
+            { id: 125, en: "community", ru: "сообщество, община", tr: "/kəˈmjuːnəti/", pos: "сущ.", syn_a1: "group / neighbours", ant_a1: "loner" },
+            { id: 126, en: "compare", ru: "сравнивать", tr: "/kəmˈpeə/", pos: "глаг.", syn_a1: "look at differences", ant_a1: "ignore" },
+            { id: 127, en: "compete", ru: "соревноваться, конкурировать", tr: "/kəmˈpiːt/", pos: "глаг.", syn_a1: "try to win / race", ant_a1: "work together" },
+            { id: 128, en: "complain", ru: "жаловаться", tr: "/kəmˈpleɪn/", pos: "глаг.", syn_a1: "say you are unhappy", ant_a1: "praise / thank" },
+            { id: 129, en: "complex", ru: "сложный, комплексный", tr: "/ˈkɒmpleks/", pos: "прил.", syn_a1: "difficult / hard", ant_a1: "simple / easy" },
+            { id: 130, en: "concentrate", ru: "сосредоточиваться", tr: "/ˈkɒnsntreɪt/", pos: "глаг.", syn_a1: "think hard / focus", ant_a1: "daydream / forget" },
+            { id: 131, en: "concept", ru: "концепция, понятие", tr: "/ˈkɒnsept/", pos: "сущ.", syn_a1: "idea", ant_a1: "thing / object" },
+            { id: 132, en: "concern", ru: "беспокойство, забота", tr: "/kənˈsɜːn/", pos: "сущ.", syn_a1: "worry / care", ant_a1: "calm / peace" },
+            { id: 133, en: "conclude", ru: "делать вывод, завершать", tr: "/kənˈkluːd/", pos: "глаг.", syn_a1: "end / finish", ant_a1: "start / begin" },
+            { id: 134, en: "condition", ru: "условие, состояние", tr: "/kənˈdɪʃn/", pos: "сущ.", syn_a1: "state / rule", ant_a1: "freedom" },
+            { id: 135, en: "conduct", ru: "проводить (исследование); поведение", tr: "/kənˈdʌkt/", pos: "глаг.", syn_a1: "lead / do", ant_a1: "follow" },
+            { id: 136, en: "confident", ru: "уверенный в себе", tr: "/ˈkɒnfɪdənt/", pos: "прил.", syn_a1: "sure / brave", ant_a1: "shy / afraid" },
+            { id: 137, en: "confirm", ru: "подтверждать", tr: "/kənˈfɜːm/", pos: "глаг.", syn_a1: "say it is true", ant_a1: "cancel / say no" },
+            { id: 138, en: "conflict", ru: "конфликт, противоречие", tr: "/ˈkɒnflɪkt/", pos: "сущ.", syn_a1: "fight / problem", ant_a1: "peace / agreement" },
+            { id: 139, en: "confuse", ru: "путать, сбивать с толку", tr: "/kənˈfjuːz/", pos: "глаг.", syn_a1: "mix up", ant_a1: "explain / make clear" },
+            { id: 140, en: "consequence", ru: "последствие, результат", tr: "/ˈkɒnsɪkwəns/", pos: "сущ.", syn_a1: "result / effect", ant_a1: "cause / start" },
+
+            // Партия 8 (141-160)
+            { id: 141, en: "consider", ru: "рассматривать, считать", tr: "/kənˈsɪdə/", pos: "глаг.", syn_a1: "think about", ant_a1: "forget / ignore" },
+            { id: 142, en: "consist", ru: "состоять (из)", tr: "/kənˈsɪst/", pos: "глаг.", syn_a1: "be made of", ant_a1: "lack" },
+            { id: 143, en: "constant", ru: "постоянный, непрерывный", tr: "/ˈkɒnstənt/", pos: "прил.", syn_a1: "all the time", ant_a1: "rare / changing" },
+            { id: 144, en: "construct", ru: "строить, сооружать", tr: "/kənˈstrʌkt/", pos: "глаг.", syn_a1: "build / make", ant_a1: "break / destroy" },
+            { id: 145, en: "consume", ru: "потреблять, расходовать", tr: "/kənˈsjuːm/", pos: "глаг.", syn_a1: "eat / use up", ant_a1: "save / make" },
+            { id: 146, en: "contemporary", ru: "современный", tr: "/kənˈtemprəri/", pos: "прил.", syn_a1: "modern / new", ant_a1: "old / past" },
+            { id: 147, en: "context", ru: "контекст, среда", tr: "/ˈkɒntekst/", pos: "сущ.", syn_a1: "situation / background", ant_a1: "isolation" },
+            { id: 148, en: "contract", ru: "контракт, договор", tr: "/ˈkɒntrækt/", pos: "сущ.", syn_a1: "written agreement", ant_a1: "disagreement" },
+            { id: 149, en: "contribute", ru: "вносить вклад, способствовать", tr: "/kənˈtrɪbjuːt/", pos: "глаг.", syn_a1: "give / help", ant_a1: "take" },
+            { id: 150, en: "convenient", ru: "удобный, подходящий", tr: "/kənˈviːniənt/", pos: "прил.", syn_a1: "easy / helpful", ant_a1: "difficult / hard" },
+            { id: 151, en: "convince", ru: "убеждать, уверять", tr: "/kənˈvɪns/", pos: "глаг.", syn_a1: "make someone agree", ant_a1: "make unsure" },
+            { id: 152, en: "cooperate", ru: "сотрудничать", tr: "/kəʊˈɒpəreɪt/", pos: "глаг.", syn_a1: "work together", ant_a1: "work alone / fight" },
+            { id: 153, en: "cope", ru: "справляться (с трудностями)", tr: "/kəʊp/", pos: "глаг.", syn_a1: "manage / be okay", ant_a1: "fail / give up" },
+            { id: 154, en: "corporate", ru: "корпоративный", tr: "/ˈkɔːpərət/", pos: "прил.", syn_a1: "company / business", ant_a1: "personal / private" },
+            { id: 155, en: "courage", ru: "смелость, мужество", tr: "/ˈkʌrɪdʒ/", pos: "сущ.", syn_a1: "bravery", ant_a1: "fear" },
+            { id: 156, en: "crucial", ru: "ключевой, решающий", tr: "/ˈkruːʃl/", pos: "прил.", syn_a1: "very important", ant_a1: "unimportant" },
+            { id: 157, en: "curious", ru: "любопытный, любознательный", tr: "/ˈkjʊəriəs/", pos: "прил.", syn_a1: "interested / asking", ant_a1: "bored / uninterested" },
+            { id: 158, en: "currency", ru: "валюта", tr: "/ˈkʌrənsi/", pos: "сущ.", syn_a1: "country's money", ant_a1: "barter" },
+            { id: 159, en: "current", ru: "текущий, нынешний", tr: "/ˈkʌrənt/", pos: "прил.", syn_a1: "now / present", ant_a1: "past / old" },
+            { id: 160, en: "custom", ru: "обычай, традиция", tr: "/ˈkʌstəm/", pos: "сущ.", syn_a1: "tradition / habit", ant_a1: "new rule" },
+
+            // Партия 9 (161-180)
+            { id: 161, en: "damage", ru: "ущерб, повреждение", tr: "/ˈdæmɪdʒ/", pos: "сущ.", syn_a1: "harm / break", ant_a1: "repair / help" },
+            { id: 162, en: "debate", ru: "дебаты, дискуссия", tr: "/dɪˈbeɪt/", pos: "сущ.", syn_a1: "talk / argument", ant_a1: "silence / agreement" },
+            { id: 163, en: "decade", ru: "десятилетие", tr: "/ˈdekeɪd/", pos: "сущ.", syn_a1: "ten years", ant_a1: "one day" },
+            { id: 164, en: "decline", ru: "спад; отклонять", tr: "/dɪˈklaɪn/", pos: "сущ./гл.", syn_a1: "go down / say no", ant_a1: "go up / say yes" },
+            { id: 165, en: "decrease", ru: "уменьшать(ся), снижать(ся)", tr: "/dɪˈkriːs/", pos: "глаг.", syn_a1: "go down / make less", ant_a1: "increase / grow" },
+            { id: 166, en: "defeat", ru: "поражение; побеждать", tr: "/dɪˈfiːt/", pos: "сущ./гл.", syn_a1: "beat / win against", ant_a1: "lose to" },
+            { id: 167, en: "defend", ru: "защищать, оборонять", tr: "/dɪˈfend/", pos: "глаг.", syn_a1: "protect", ant_a1: "attack" },
+            { id: 168, en: "define", ru: "определять, давать определение", tr: "/dɪˈfaɪn/", pos: "глаг.", syn_a1: "explain meaning", ant_a1: "confuse" },
+            { id: 169, en: "definitely", ru: "определенно, безусловно", tr: "/ˈdefɪnətli/", pos: "нареч.", syn_a1: "for sure / yes", ant_a1: "maybe / never" },
+            { id: 170, en: "delay", ru: "задержка; откладывать", tr: "/dɪˈleɪ/", pos: "сущ./гл.", syn_a1: "wait / be late", ant_a1: "hurry / be early" },
+            { id: 171, en: "deliberately", ru: "намеренно, умышленно", tr: "/dɪˈlɪbərətli/", pos: "нареч.", syn_a1: "on purpose", ant_a1: "by mistake" },
+            { id: 172, en: "deliver", ru: "доставлять, вручать", tr: "/dɪˈlɪvə/", pos: "глаг.", syn_a1: "bring / give", ant_a1: "keep / take" },
+            { id: 173, en: "demand", ru: "спрос; требовать", tr: "/dɪˈmɑːnd/", pos: "сущ./гл.", syn_a1: "ask strongly / need", ant_a1: "offer / give" },
+            { id: 174, en: "demonstrate", ru: "демонстрировать, показывать", tr: "/ˈdemənstreɪt/", pos: "глаг.", syn_a1: "show", ant_a1: "hide" },
+            { id: 175, en: "deny", ru: "отрицать, отказывать", tr: "/dɪˈnaɪ/", pos: "глаг.", syn_a1: "say no / say not true", ant_a1: "agree / say yes" },
+            { id: 176, en: "depend", ru: "зависеть", tr: "/dɪˈpend/", pos: "глаг.", syn_a1: "need / rely on", ant_a1: "be free" },
+            { id: 177, en: "deserve", ru: "заслуживать", tr: "/dɪˈzɜːv/", pos: "глаг.", syn_a1: "earn / have a right to", ant_a1: "be unworthy of" },
+            { id: 178, en: "desire", ru: "желание, страсть", tr: "/dɪˈzaɪə/", pos: "сущ.", syn_a1: "strong wish / want", ant_a1: "dislike / hate" },
+            { id: 179, en: "despite", ru: "несмотря на, вопреки", tr: "/dɪˈspaɪt/", pos: "предл.", syn_a1: "even with / without stopping", ant_a1: "because of" },
+            { id: 180, en: "destination", ru: "пункт назначения", tr: "/ˌdestɪˈneɪʃn/", pos: "сущ.", syn_a1: "end place / goal", ant_a1: "start / home" },
+
+            // Партия 10 (181-200)
+            { id: 181, en: "destroy", ru: "разрушать, уничтожать", tr: "/dɪˈstrɔɪ/", pos: "глаг.", syn_a1: "break completely", ant_a1: "build / make" },
+            { id: 182, en: "determine", ru: "определять, решать", tr: "/dɪˈtɜːmɪn/", pos: "глаг.", syn_a1: "decide / find out", ant_a1: "guess" },
+            { id: 183, en: "device", ru: "устройство, прибор", tr: "/dɪˈvaɪs/", pos: "сущ.", syn_a1: "machine / tool", ant_a1: "hand" },
+            { id: 184, en: "devote", ru: "посвящать (время, силы)", tr: "/dɪˈvəʊt/", pos: "глаг.", syn_a1: "give time to", ant_a1: "ignore" },
+            { id: 185, en: "disappoint", ru: "разочаровывать", tr: "/ˌdɪsəˈpɔɪnt/", pos: "глаг.", syn_a1: "make sad", ant_a1: "make happy" },
+            { id: 186, en: "disaster", ru: "катастрофа, бедствие", tr: "/dɪˈzɑːstə/", pos: "сущ.", syn_a1: "very bad event", ant_a1: "good luck / success" },
+            { id: 187, en: "discipline", ru: "дисциплина", tr: "/ˈdɪsəplɪn/", pos: "сущ.", syn_a1: "rules / control", ant_a1: "mess / chaos" },
+            { id: 188, en: "discover", ru: "открывать, обнаруживать", tr: "/dɪˈskʌvə/", pos: "глаг.", syn_a1: "find", ant_a1: "lose / miss" },
+            { id: 189, en: "dismiss", ru: "увольнять; отклонять", tr: "/dɪsˈmɪs/", pos: "глаг.", syn_a1: "send away / fire", ant_a1: "welcome / hire" },
+            { id: 190, en: "display", ru: "показывать, выставлять", tr: "/dɪˈspleɪ/", pos: "глаг.", syn_a1: "show", ant_a1: "hide" },
+            { id: 191, en: "distinguish", ru: "различать, отличать", tr: "/dɪˈstɪŋɡwɪʃ/", pos: "глаг.", syn_a1: "see the difference", ant_a1: "mix up" },
+            { id: 192, en: "distribute", ru: "распределять, распространять", tr: "/dɪˈstrɪbjuːt/", pos: "глаг.", syn_a1: "give out / share", ant_a1: "collect / keep" },
+            { id: 193, en: "diverse", ru: "разнообразный, разный", tr: "/daɪˈvɜːs/", pos: "прил.", syn_a1: "different / many kinds", ant_a1: "same / one kind" },
+            { id: 194, en: "domestic", ru: "домашний; внутренний", tr: "/dəˈmestɪk/", pos: "прил.", syn_a1: "home / inside country", ant_a1: "foreign / outside" },
+            { id: 195, en: "dominate", ru: "доминировать, преобладать", tr: "/ˈdɒmɪneɪt/", pos: "глаг.", syn_a1: "control / be strongest", ant_a1: "follow / be weak" },
+            { id: 196, en: "doubt", ru: "сомнение; сомневаться", tr: "/daʊt/", pos: "сущ./гл.", syn_a1: "not be sure", ant_a1: "believe / trust" },
+            { id: 197, en: "dramatic", ru: "резкий, значительный; драматичный", tr: "/drəˈmætɪk/", pos: "прил.", syn_a1: "big / sudden", ant_a1: "small / slow" },
+            { id: 198, en: "drought", ru: "засуха", tr: "/draʊt/", pos: "сущ.", syn_a1: "long dry time", ant_a1: "flood / heavy rain" },
+            { id: 199, en: "due", ru: "должный, ожидаемый", tr: "/djuː/", pos: "прил.", syn_a1: "expected / planned", ant_a1: "unexpected" },
+            { id: 200, en: "durable", ru: "прочный, долговечный", tr: "/ˈdjʊərəbl/", pos: "прил.", syn_a1: "strong / long-lasting", ant_a1: "weak / easily broken" },
+
+            // Партия 11 (201-220)
+            { id: 201, en: "eager", ru: "нетерпеливый, страстно желающий", tr: "/ˈiːɡə/", pos: "прил.", syn_a1: "excited / ready", ant_a1: "bored / tired" },
+            { id: 202, en: "economy", ru: "экономика", tr: "/ɪˈkɒnəmi/", pos: "сущ.", syn_a1: "money system", ant_a1: "waste" },
+            { id: 203, en: "efficient", ru: "эффективный, результативный", tr: "/ɪˈfɪʃnt/", pos: "прил.", syn_a1: "fast and good", ant_a1: "slow / wasteful" },
+            { id: 204, en: "elaborate", ru: "сложный, продуманный", tr: "/ɪˈlæbərət/", pos: "прил.", syn_a1: "detailed / rich", ant_a1: "simple / plain" },
+            { id: 205, en: "elderly", ru: "пожилой", tr: "/ˈeldəli/", pos: "прил.", syn_a1: "old", ant_a1: "young" },
+            { id: 206, en: "eliminate", ru: "устранять, исключать", tr: "/ɪˈlɪmɪneɪt/", pos: "глаг.", syn_a1: "remove / take out", ant_a1: "add / keep" },
+            { id: 207, en: "embarrassed", ru: "смущенный, растерянный", tr: "/ɪmˈbærəst/", pos: "прил.", syn_a1: "shy / red-faced", ant_a1: "proud / confident" },
+            { id: 208, en: "emerge", ru: "появляться, возникать", tr: "/ɪˈmɜːdʒ/", pos: "глаг.", syn_a1: "come out / appear", ant_a1: "disappear / hide" },
+            { id: 209, en: "emotion", ru: "эмоция, чувство", tr: "/ɪˈməʊʃn/", pos: "сущ.", syn_a1: "feeling", ant_a1: "cold logic" },
+            { id: 210, en: "emphasize", ru: "подчеркивать, акцентировать", tr: "/ˈemfəsaɪz/", pos: "глаг.", syn_a1: "show clearly / stress", ant_a1: "hide / play down" },
+            { id: 211, en: "enable", ru: "давать возможность", tr: "/ɪˈneɪbl/", pos: "глаг.", syn_a1: "let / make possible", ant_a1: "stop / block" },
+            { id: 212, en: "encounter", ru: "сталкиваться (с чем-либо)", tr: "/ɪnˈkaʊntə/", pos: "глаг.", syn_a1: "meet / face", ant_a1: "miss / avoid" },
+            { id: 213, en: "encourage", ru: "поощрять, ободрять", tr: "/ɪnˈkʌrɪdʒ/", pos: "глаг.", syn_a1: "help / give hope", ant_a1: "stop / scare" },
+            { id: 214, en: "endure", ru: "терпеть, выносить", tr: "/ɪnˈdjʊə/", pos: "глаг.", syn_a1: "live through / stay", ant_a1: "give up / quit" },
+            { id: 215, en: "enhance", ru: "улучшать, усиливать", tr: "/ɪnˈhɑːns/", pos: "глаг.", syn_a1: "make better", ant_a1: "make worse" },
+            { id: 216, en: "enormous", ru: "огромный, громадный", tr: "/ɪˈnɔːməs/", pos: "прил.", syn_a1: "very big", ant_a1: "very small / tiny" },
+            { id: 217, en: "ensure", ru: "обеспечивать, гарантировать", tr: "/ɪnˈʃʊə/", pos: "глаг.", syn_a1: "make sure", ant_a1: "forget / risk" },
+            { id: 218, en: "enterprise", ru: "предприятие, инициатива", tr: "/ˈentəpraɪz/", pos: "сущ.", syn_a1: "business / project", ant_a1: "inaction" },
+            { id: 219, en: "entertain", ru: "развлекать", tr: "/ˌentəˈteɪn/", pos: "глаг.", syn_a1: "make laugh / amuse", ant_a1: "bore" },
+            { id: 220, en: "enthusiasm", ru: "энтузиазм, воодушевление", tr: "/ɪnˈθjuːziæzəm/", pos: "сущ.", syn_a1: "excitement / interest", ant_a1: "boredom" },
+
+            // Партия 12 (221-240)
+            { id: 221, en: "entire", ru: "весь, целый", tr: "/ɪnˈtaɪə/", pos: "прил.", syn_a1: "whole / all", ant_a1: "part / half" },
+            { id: 222, en: "environment", ru: "окружающая среда", tr: "/ɪnˈvaɪrənmənt/", pos: "сущ.", syn_a1: "nature / world around", ant_a1: "indoors" },
+            { id: 223, en: "equal", ru: "равный, одинаковый", tr: "/ˈiːkwəl/", pos: "прил.", syn_a1: "the same", ant_a1: "different" },
+            { id: 224, en: "equipment", ru: "оборудование, снаряжение", tr: "/ɪˈkwɪpmənt/", pos: "сущ.", syn_a1: "tools / gear", ant_a1: "bare hands" },
+            { id: 225, en: "essential", ru: "необходимый, существенный", tr: "/ɪˈsenʃl/", pos: "прил.", syn_a1: "needed / important", ant_a1: "not needed / extra" },
+            { id: 226, en: "establish", ru: "учреждать, устанавливать", tr: "/ɪˈstæblɪʃ/", pos: "глаг.", syn_a1: "start / set up", ant_a1: "close / end" },
+            { id: 227, en: "estimate", ru: "оценивать, прикидывать", tr: "/ˈestɪmeɪt/", pos: "глаг.", syn_a1: "guess number", ant_a1: "measure exactly" },
+            { id: 228, en: "evaluate", ru: "оценивать (качество)", tr: "/ɪˈvæljueɪt/", pos: "глаг.", syn_a1: "judge / check", ant_a1: "ignore" },
+            { id: 229, en: "eventually", ru: "в конце концов, в итоге", tr: "/ɪˈventʃuəli/", pos: "нареч.", syn_a1: "finally / in the end", ant_a1: "at first / never" },
+            { id: 230, en: "evidence", ru: "доказательство, улика", tr: "/ˈevɪdəns/", pos: "сущ.", syn_a1: "facts / proof", ant_a1: "guess / lie" },
+            { id: 231, en: "evolve", ru: "эволюционировать, развиваться", tr: "/ɪˈvɒlv/", pos: "глаг.", syn_a1: "grow / change slowly", ant_a1: "stay the same" },
+            { id: 232, en: "examine", ru: "осматривать, исследовать", tr: "/ɪɡˈzæmɪn/", pos: "глаг.", syn_a1: "look at / check", ant_a1: "miss / ignore" },
+            { id: 233, en: "exceed", ru: "превышать, превосходить", tr: "/ɪkˈsiːd/", pos: "глаг.", syn_a1: "go over / beat", ant_a1: "stay under / lose" },
+            { id: 234, en: "exception", ru: "исключение", tr: "/ɪkˈsepʃn/", pos: "сущ.", syn_a1: "special case", ant_a1: "normal rule" },
+            { id: 235, en: "exchange", ru: "обмен; обменивать", tr: "/ɪksˈtʃeɪndʒ/", pos: "сущ./гл.", syn_a1: "trade / swap", ant_a1: "keep" },
+            { id: 236, en: "exclude", ru: "исключать, не допускать", tr: "/ɪkˈskluːd/", pos: "глаг.", syn_a1: "leave out", ant_a1: "include / let in" },
+            { id: 237, en: "exhausted", ru: "измученный, истощенный", tr: "/ɪɡˈzɔːstɪd/", pos: "прил.", syn_a1: "very tired", ant_a1: "fresh / rested" },
+            { id: 238, en: "exhibit", ru: "выставлять, показывать", tr: "/ɪɡˈzɪbɪt/", pos: "глаг.", syn_a1: "show in public", ant_a1: "hide" },
+            { id: 239, en: "exist", ru: "существовать", tr: "/ɪɡˈzɪst/", pos: "глаг.", syn_a1: "be real / live", ant_a1: "die / not be" },
+            { id: 240, en: "expand", ru: "расширять(ся)", tr: "/ɪkˈspænd/", pos: "глаг.", syn_a1: "grow / get bigger", ant_a1: "get smaller" },
+
+            // Партия 13 (241-260)
+            { id: 241, en: "expectation", ru: "ожидание", tr: "/ˌekspekˈteɪʃn/", pos: "сущ.", syn_a1: "hope / belief", ant_a1: "surprise" },
+            { id: 242, en: "expense", ru: "расход, трата", tr: "/ɪkˈspens/", pos: "сущ.", syn_a1: "cost / money spent", ant_a1: "income / saving" },
+            { id: 243, en: "experience", ru: "опыт; переживать", tr: "/ɪkˈspɪəriəns/", pos: "сущ./гл.", syn_a1: "practice / feel", ant_a1: "being new" },
+            { id: 244, en: "experiment", ru: "эксперимент, опыт", tr: "/ɪkˈsperɪmənt/", pos: "сущ.", syn_a1: "test / try", ant_a1: "known fact" },
+            { id: 245, en: "explore", ru: "исследовать, изучать", tr: "/ɪkˈsplɔː/", pos: "глаг.", syn_a1: "look around / travel", ant_a1: "stay home" },
+            { id: 246, en: "expose", ru: "подвергать воздействию; разоблачать", tr: "/ɪkˈspəʊz/", pos: "глаг.", syn_a1: "uncover / show", ant_a1: "cover / protect" },
+            { id: 247, en: "extend", ru: "продлевать, расширять", tr: "/ɪkˈstend/", pos: "глаг.", syn_a1: "make longer", ant_a1: "shorten / cut" },
+            { id: 248, en: "extensive", ru: "обширный, широкий", tr: "/ɪkˈstensɪv/", pos: "прил.", syn_a1: "large / wide", ant_a1: "small / narrow" },
+            { id: 249, en: "external", ru: "внешний, наружный", tr: "/ɪkˈstɜːnl/", pos: "прил.", syn_a1: "outside", ant_a1: "inside" },
+            { id: 250, en: "extraordinary", ru: "необычайный, выдающийся", tr: "/ɪkˈstrɔːdnri/", pos: "прил.", syn_a1: "amazing / very special", ant_a1: "normal / ordinary" },
+            { id: 251, en: "facility", ru: "объект, сооружение; удобство", tr: "/fəˈsɪləti/", pos: "сущ.", syn_a1: "building / place", ant_a1: "empty land" },
+            { id: 252, en: "factor", ru: "фактор, обстоятельство", tr: "/ˈfæktə/", pos: "сущ.", syn_a1: "reason / part", ant_a1: "result" },
+            { id: 253, en: "failure", ru: "неудача, провал", tr: "/ˈfeɪljə/", pos: "сущ.", syn_a1: "loss / mistake", ant_a1: "success / win" },
+            { id: 254, en: "familiar", ru: "знакомый, привычный", tr: "/fəˈmɪliə/", pos: "прил.", syn_a1: "known / usual", ant_a1: "new / strange" },
+            { id: 255, en: "fascinating", ru: "увлекательный, завораживающий", tr: "/ˈfæsɪneɪtɪŋ/", pos: "прил.", syn_a1: "very interesting", ant_a1: "very boring" },
+            { id: 256, en: "feature", ru: "особенность, черта", tr: "/ˈfiːtʃə/", pos: "сущ.", syn_a1: "special part", ant_a1: "whole" },
+            { id: 257, en: "flexible", ru: "гибкий, уступчивый", tr: "/ˈfleksəbl/", pos: "прил.", syn_a1: "easy to bend / open", ant_a1: "hard / strict" },
+            { id: 258, en: "focus", ru: "фокусироваться, сосредоточиться", tr: "/ˈfəʊkəs/", pos: "глаг.", syn_a1: "look closely / pay attention", ant_a1: "look away" },
+            { id: 259, en: "forbid", ru: "запрещать", tr: "/fəˈbɪd/", pos: "глаг.", syn_a1: "say no / not allow", ant_a1: "let / allow" },
+            { id: 260, en: "forecast", ru: "прогноз; прогнозировать", tr: "/ˈfɔːkɑːst/", pos: "сущ./гл.", syn_a1: "weather guess / plan", ant_a1: "history / past" },
+
+            // Партия 14 (261-280)
+            { id: 261, en: "foreign", ru: "иностранный, зарубежный", tr: "/ˈfɒrən/", pos: "прил.", syn_a1: "from another country", ant_a1: "local / home" },
+            { id: 262, en: "fortunate", ru: "удачливый, счастливый", tr: "/ˈfɔːtʃənət/", pos: "прил.", syn_a1: "lucky", ant_a1: "unlucky" },
+            { id: 263, en: "foundation", ru: "основа, фундамент", tr: "/faʊnˈdeɪʃn/", pos: "сущ.", syn_a1: "base / bottom", ant_a1: "top / roof" },
+            { id: 264, en: "frequent", ru: "частый", tr: "/ˈfriːkwənt/", pos: "прил.", syn_a1: "often / happening a lot", ant_a1: "rare / seldom" },
+            { id: 265, en: "frustrated", ru: "разочарованный, расстроенный", tr: "/frʌˈstreɪtɪd/", pos: "прил.", syn_a1: "upset / angry", ant_a1: "happy / calm" },
+            { id: 266, en: "fulfill", ru: "выполнять, исполнять", tr: "/fʊlˈfɪl/", pos: "глаг.", syn_a1: "do / finish", ant_a1: "fail / break" },
+            { id: 267, en: "fundamental", ru: "фундаментальный, основной", tr: "/ˌfʌndəˈmentl/", pos: "прил.", syn_a1: "basic / main", ant_a1: "extra / small" },
+            { id: 268, en: "furthermore", ru: "кроме того, более того", tr: "/ˌfɜːðəˈmɔː/", pos: "нареч.", syn_a1: "also / and", ant_a1: "however / but" },
+            { id: 269, en: "generate", ru: "генерировать, производить", tr: "/ˈdʒenəreɪt/", pos: "глаг.", syn_a1: "make / create", ant_a1: "destroy / stop" },
+            { id: 270, en: "generous", ru: "щедрый, великодушный", tr: "/ˈdʒenərəs/", pos: "прил.", syn_a1: "kind / giving", ant_a1: "selfish / greedy" },
+            { id: 271, en: "genuine", ru: "подлинный, искренний", tr: "/ˈdʒenjuɪn/", pos: "прил.", syn_a1: "real / true", ant_a1: "fake / false" },
+            { id: 272, en: "global", ru: "глобальный, мировой", tr: "/ˈɡləʊbl/", pos: "прил.", syn_a1: "worldwide", ant_a1: "local" },
+            { id: 273, en: "gradually", ru: "постепенно", tr: "/ˈɡrædʒuəli/", pos: "нареч.", syn_a1: "slowly / step by step", ant_a1: "suddenly / fast" },
+            { id: 274, en: "grateful", ru: "благодарный", tr: "/ˈɡreɪtfl/", pos: "прил.", syn_a1: "thankful", ant_a1: "unthankful / rude" },
+            { id: 275, en: "guarantee", ru: "гарантия; гарантировать", tr: "/ˌɡærənˈtiː/", pos: "сущ./гл.", syn_a1: "promise", ant_a1: "doubt / risk" },
+            { id: 276, en: "guideline", ru: "руководство, рекомендация", tr: "/ˈɡaɪdlaɪn/", pos: "сущ.", syn_a1: "rule / advice", ant_a1: "ban" },
+            { id: 277, en: "habit", ru: "привычка", tr: "/ˈhæbɪt/", pos: "сущ.", syn_a1: "usual action", ant_a1: "one-time act" },
+            { id: 278, en: "handle", ru: "справляться, обращаться", tr: "/ˈhændl/", pos: "глаг.", syn_a1: "deal with / touch", ant_a1: "drop / fail" },
+            { id: 279, en: "harmful", ru: "вредный, пагубный", tr: "/ˈhɑːmfl/", pos: "прил.", syn_a1: "bad / dangerous", ant_a1: "safe / helpful" },
+            { id: 280, en: "hesitate", ru: "колебаться, сомневаться", tr: "/ˈhezɪteɪt/", pos: "глаг.", syn_a1: "pause / wait", ant_a1: "act fast / decide" },
+
+            // Партия 15 (281-300)
+            { id: 281, en: "highlight", ru: "выделять, подчеркивать", tr: "/ˈhaɪlaɪt/", pos: "глаг.", syn_a1: "show / mark", ant_a1: "hide" },
+            { id: 282, en: "honest", ru: "честный, правдивый", tr: "/ˈɒnɪst/", pos: "прил.", syn_a1: "true / fair", ant_a1: "lying / unfair" },
+            { id: 283, en: "household", ru: "домашнее хозяйство, семья", tr: "/ˈhaʊshəʊld/", pos: "сущ.", syn_a1: "family / home", ant_a1: "office / company" },
+            { id: 284, en: "identify", ru: "опознавать, определять", tr: "/aɪˈdentɪfaɪ/", pos: "глаг.", syn_a1: "name / recognize", ant_a1: "miss / confuse" },
+            { id: 285, en: "ignore", ru: "игнорировать", tr: "/ɪɡˈnɔː/", pos: "глаг.", syn_a1: "not listen / skip", ant_a1: "notice / listen" },
+            { id: 286, en: "illustrate", ru: "иллюстрировать, пояснять", tr: "/ˈɪləstreɪt/", pos: "глаг.", syn_a1: "draw / show", ant_a1: "hide" },
+            { id: 287, en: "immediate", ru: "немедленный, безотлагательный", tr: "/ɪˈmiːdiət/", pos: "прил.", syn_a1: "right now / fast", ant_a1: "late / slow" },
+            { id: 288, en: "impact", ru: "влияние, воздействие", tr: "/ˈɪmpækt/", pos: "сущ.", syn_a1: "effect / hit", ant_a1: "nothing" },
+            { id: 289, en: "implement", ru: "внедрять, осуществлять", tr: "/ˈɪmplɪment/", pos: "глаг.", syn_a1: "start using / do", ant_a1: "stop / cancel" },
+            { id: 290, en: "imply", ru: "подразумевать, намекать", tr: "/ɪmˈplaɪ/", pos: "глаг.", syn_a1: "mean / hint", ant_a1: "say directly" },
+            { id: 291, en: "impressive", ru: "впечатляющий", tr: "/ɪmˈpresɪv/", pos: "прил.", syn_a1: "great / amazing", ant_a1: "boring / weak" },
+            { id: 292, en: "improve", ru: "улучшать, совершенствовать", tr: "/ɪmˈpruːv/", pos: "глаг.", syn_a1: "get better", ant_a1: "get worse" },
+            { id: 293, en: "incident", ru: "инцидент, происшествие", tr: "/ˈɪnsɪdənt/", pos: "сущ.", syn_a1: "event / accident", ant_a1: "calm day" },
+            { id: 294, en: "incredible", ru: "невероятный, потрясающий", tr: "/ɪnˈkredəbl/", pos: "прил.", syn_a1: "amazing / hard to believe", ant_a1: "normal / believable" },
+            { id: 295, en: "independent", ru: "независимый, самостоятельный", tr: "/ˌɪndɪˈpendənt/", pos: "прил.", syn_a1: "free / on your own", ant_a1: "needing help" },
+            { id: 296, en: "indicate", ru: "указывать, показывать", tr: "/ˈɪndɪkeɪt/", pos: "глаг.", syn_a1: "point to / show", ant_a1: "hide" },
+            { id: 297, en: "inevitable", ru: "неизбежный, неминуемый", tr: "/ɪnˈevɪtəbl/", pos: "прил.", syn_a1: "sure to happen", ant_a1: "avoidable / unlikely" },
+            { id: 298, en: "influence", ru: "влияние; влиять", tr: "/ˈɪnfluəns/", pos: "сущ./гл.", syn_a1: "power / change", ant_a1: "weakness" },
+            { id: 299, en: "initiative", ru: "инициатива, начинание", tr: "/ɪˈnɪʃətɪv/", pos: "сущ.", syn_a1: "first step / plan", ant_a1: "laziness / waiting" },
+            { id: 300, en: "innovative", ru: "инновационный, новаторский", tr: "/ˈɪnəveɪtɪv/", pos: "прил.", syn_a1: "new and clever", ant_a1: "old-fashioned" }
+        ];
+
+        // =========================================================================
+        // 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (STATE)
+        // Все блоки (0, 1, 2, 3, 4) работают на единой базе WORDS_B1_B2 из 300 слов
+        // =========================================================================
+        const state = {
+            currentBlock: 0, // 0, 1, 2, 3, 4
+            mode: 'sequential', // 'sequential' | 'random'
+            batch: 0,           // 0..14 (15 партий по 20 слов = 300 слов)
+            randomItems: [],    // Текущие 20 случайных слов из 300
+
+            // Подрежим для Блоков 3 и 4: 'choice' (выбор из 4 вариантов B1-B2) или 'input' (ручной ввод B1-B2)
+            synAntSubMode: 'choice',
+
+            hideTranslationsInBlock0: false, // Режим самопроверки в словаре
+
+            // Режим работы над ошибками
+            mistakesOnlyMode: false,
+            mistakeItems: [],
+
+            // Ответы пользователя по текущим карточкам:
+            answers: {},
+            // Кэш сгенерированных вариантов ответа для текущей партии
+            cachedOptions: {}
+        };
+
+        // Конфигурация метаданных каждого из 5 блоков
+        const BLOCK_META = {
+            0: {
+                badge: "Блок 0 • Ознакомительный словарь",
+                level: "База 300 слов B1–B2 + Синонимы и Антонимы A1–A2",
+                title: "Ознакомительный словарь B1–B2 (300 слов)",
+                desc: "Изучите 20 слов текущей партии: перевод, транскрипцию, а также простой синоним и антоним уровня A1–A2, которые встретятся в Блоках 3 и 4.",
+                ctaTitle: "Запомнили эти 20 слов?",
+                ctaSub: "Переходите в Блок 1, чтобы закрепить их перевод в тесте с 4 вариантами ответа.",
+                nextBtnText: "Перейти к Блоку 1 (Выбор перевода)"
+            },
+            1: {
+                badge: "Блок 1 • Выбор перевода",
+                level: "Уровень B1–B2 • 300 слов из Блока 0",
+                title: "Тест с выбором перевода (B1–B2)",
+                desc: "Выберите правильный перевод русского слова на английский (B1–B2) из 4 вариантов. При ошибке верный ответ сразу появится снизу под вопросом.",
+                ctaTitle: "Отлично! Теперь усложним задачу",
+                ctaSub: "В Блоке 2 вам предстоит ввести эти же 20 английских слов B1–B2 вручную с клавиатуры.",
+                nextBtnText: "Перейти к Блоку 2 (Ручной ввод)"
+            },
+            2: {
+                badge: "Блок 2 • Ручной ввод с клавиатуры",
+                level: "Уровень B1–B2 • 300 слов из Блока 0",
+                title: "Письменный перевод слов (B1–B2)",
+                desc: "Введите английское слово из Блока 0 с клавиатуры и нажмите Enter. При ошибке правильное написание сразу отобразится снизу под карточкой.",
+                ctaTitle: "Перевод отработан! Переходим к синонимам",
+                ctaSub: "В Блоке 3 в вопросе дается простое слово A1–A2, а вам нужно подобрать к нему синоним уровня B1–B2 из Блока 0.",
+                nextBtnText: "Перейти к Блоку 3 (Синонимы A1–A2 → B1–B2)"
+            },
+            3: {
+                badge: "Блок 3 • Синонимы (A1–A2 → B1–B2)",
+                level: "Вопрос: A1–A2 • Ответ: B1–B2 из Блока 0",
+                title: "Подбор синонимов B1–B2 к словам A1–A2",
+                desc: "В вопросе показано простое слово уровня A1–A2. Подберите к нему синоним уровня B1–B2 из списка Блока 0. При ошибке верный синоним покажется снизу.",
+                ctaTitle: "Синонимы освоены! Переходим к антонимам",
+                ctaSub: "В Блоке 4 в вопросе дается слово A1–A2, а вам нужно подобрать к нему антоним уровня B1–B2 из Блока 0.",
+                nextBtnText: "Перейти к Блоку 4 (Антонимы A1–A2 → B1–B2)"
+            },
+            4: {
+                badge: "Блок 4 • Антонимы (A1–A2 → B1–B2)",
+                level: "Вопрос: A1–A2 • Ответ: B1–B2 из Блока 0",
+                title: "Подбор антонимов B1–B2 к словам A1–A2",
+                desc: "В вопросе показано простое слово уровня A1–A2. Подберите противоположное по смыслу слово (антоним) уровня B1–B2 из Блока 0.",
+                ctaTitle: "Вы прошли все 5 блоков тренажера!",
+                ctaSub: "Перейдите к следующей партии из 20 слов или вернитесь в Блок 0 для изучения новой двадцатки.",
+                nextBtnText: "Вернуться в Блок 0 (Следующая партия)"
+            }
+        };
+
+        // =========================================================================
+        // 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+        // =========================================================================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateRandomItems() {
+            state.randomItems = shuffleArray(WORDS_B1_B2).slice(0, 20);
+        }
+
+        // Получить текущий массив элементов (все 20 слов или только ошибочные)
+        function getCurrentItems() {
+            if (state.mistakesOnlyMode && state.mistakeItems.length > 0) {
+                return state.mistakeItems;
+            }
+            if (state.mode === 'sequential') {
+                const start = state.batch * 20;
+                return WORDS_B1_B2.slice(start, start + 20);
+            } else {
+                if (state.randomItems.length === 0) generateRandomItems();
+                return state.randomItems;
+            }
+        }
+
+        // Генерация 4 вариантов ответа B1–B2 из Блока 0 (1 правильный + 3 случайных дистрактора той же части речи)
+        function getOptionsForQuestion(item, index) {
+            if (state.cachedOptions[index]) {
+                return state.cachedOptions[index];
+            }
+
+            const correct = item.en;
+            // Подбираем дистракторы той же части речи из Блока 0 для высокой методической точности
+            let samePosPool = WORDS_B1_B2
+                .filter(w => w.en !== correct && w.pos === item.pos)
+                .map(w => w.en);
+
+            // Если слов той же части речи меньше 3 (на всякий случай), дополняем из общего пула Блока 0
+            if (samePosPool.length < 3) {
+                samePosPool = WORDS_B1_B2.filter(w => w.en !== correct).map(w => w.en);
+            }
+
+            const distractors = shuffleArray(samePosPool).slice(0, 3);
+            const options = shuffleArray([correct, ...distractors]);
+
+            state.cachedOptions[index] = options;
+            return options;
+        }
+
+        // =========================================================================
+        // 4. УПРАВЛЕНИЕ НАВИГАЦИЕЙ, РЕЖИМАМИ И ПАРТИЯМИ
+        // =========================================================================
+        function clearMistakesMode() {
+            state.mistakesOnlyMode = false;
+            state.mistakeItems = [];
+        }
+
+        function switchBlock(blockId) {
+            state.currentBlock = blockId;
+            clearMistakesMode();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setMode(newMode) {
+            state.mode = newMode;
+            clearMistakesMode();
+            if (newMode === 'random' && state.randomItems.length === 0) {
+                generateRandomItems();
+            }
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function setSubMode(newSubMode) {
+            state.synAntSubMode = newSubMode;
+            clearMistakesMode();
+            state.answers = {};
+            renderApp();
+        }
+
+        function selectBatch(batchIndexStr) {
+            state.batch = parseInt(batchIndexStr, 10);
+            clearMistakesMode();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function changeBatch(delta) {
+            const maxBatch = Math.ceil(WORDS_B1_B2.length / 20) - 1;
+            state.batch = (state.batch + delta + (maxBatch + 1)) % (maxBatch + 1);
+            clearMistakesMode();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function reshuffleCurrent() {
+            clearMistakesMode();
+            generateRandomItems();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function resetCurrentExercise() {
+            clearMistakesMode();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        // Запуск режима прохождения исключительно ошибочных слов
+        function retryMistakes() {
+            const currentItems = getCurrentItems();
+            const wrongItems = [];
+            currentItems.forEach((item, idx) => {
+                if (state.answers[idx] && !state.answers[idx].isCorrect) {
+                    wrongItems.push(item);
+                }
+            });
+            if (wrongItems.length === 0) return;
+
+            state.mistakeItems = wrongItems;
+            state.mistakesOnlyMode = true;
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Выход из режима работы над ошибками обратно ко всей партии
+        function exitMistakesMode() {
+            clearMistakesMode();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function setSubMode(newSubMode) {
+            state.synAntSubMode = newSubMode;
+            state.answers = {};
+            renderApp();
+        }
+
+        function selectBatch(batchIndexStr) {
+            state.batch = parseInt(batchIndexStr, 10);
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function changeBatch(delta) {
+            const maxBatch = Math.ceil(WORDS_B1_B2.length / 20) - 1;
+            state.batch = (state.batch + delta + (maxBatch + 1)) % (maxBatch + 1);
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function reshuffleCurrent() {
+            generateRandomItems();
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+        }
+
+        function resetCurrentExercise() {
+            state.answers = {};
+            renderApp();
+        }
+
+        function toggleHideTranslations() {
+            state.hideTranslationsInBlock0 = !state.hideTranslationsInBlock0;
+            renderApp();
+        }
+
+        function goToNextBlock() {
+            if (state.currentBlock < 4) {
+                switchBlock(state.currentBlock + 1);
+            } else {
+                const maxBatch = Math.ceil(WORDS_B1_B2.length / 20) - 1;
+                state.batch = (state.batch + 1) % (maxBatch + 1);
+                switchBlock(0);
+            }
+        }
+
+        function nextBatchAndScroll() {
+            clearMistakesMode();
+            if (state.mode === 'random') {
+                generateRandomItems();
+            } else {
+                const maxBatch = Math.ceil(WORDS_B1_B2.length / 20) - 1;
+                state.batch = (state.batch + 1) % (maxBatch + 1);
+            }
+            state.answers = {};
+            state.cachedOptions = {};
+            renderApp();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 5. ЛОГИКА ПРОВЕРКИ ОТВЕТОВ (МГНОВЕННАЯ ОБРАТНАЯ СВЯЗЬ)
+        // =========================================================================
+        function handleOptionSelect(index, selectedValue) {
+            if (state.answers[index]) return;
+
+            const items = getCurrentItems();
+            const item = items[index];
+            const b = state.currentBlock;
+
+            const correctValue = item.en;
+            let correctExtra = `${item.en} ${item.tr} — ${item.ru}`;
+            if (b === 3) {
+                correctExtra = `${item.en} (${item.ru}) — синоним к «${item.syn_a1}»`;
+            } else if (b === 4) {
+                correctExtra = `${item.en} (${item.ru}) — антоним к «${item.ant_a1}»`;
+            }
+
+            const isCorrect = selectedValue.trim().toLowerCase() === correctValue.trim().toLowerCase();
+
+            state.answers[index] = {
+                isCorrect,
+                userAnswer: selectedValue,
+                correctAnswer: correctValue,
+                correctExtra
+            };
+
+            updateStatsUI();
+            renderSingleCard(index);
+        }
+
+        function handleTextSubmit(index) {
+            if (state.answers[index]) return;
+
+            const inputEl = document.getElementById(`input-word-${index}`);
+            if (!inputEl) return;
+
+            const rawVal = inputEl.value.trim();
+            if (!rawVal) {
+                inputEl.focus();
+                inputEl.classList.add('ring-2', 'ring-amber-400', 'border-amber-400');
+                setTimeout(() => {
+                    inputEl.classList.remove('ring-2', 'ring-amber-400', 'border-amber-400');
+                }, 600);
+                return;
+            }
+
+            const items = getCurrentItems();
+            const item = items[index];
+            const b = state.currentBlock;
+
+            const correctValue = item.en;
+            let correctExtra = `${item.en} ${item.tr} — ${item.ru}`;
+            if (b === 3) {
+                correctExtra = `${item.en} (${item.ru}) — синоним к «${item.syn_a1}»`;
+            } else if (b === 4) {
+                correctExtra = `${item.en} (${item.ru}) — антоним к «${item.ant_a1}»`;
+            }
+
+            const isCorrect = rawVal.toLowerCase() === correctValue.toLowerCase();
+
+            state.answers[index] = {
+                isCorrect,
+                userAnswer: rawVal,
+                correctAnswer: correctValue,
+                correctExtra
+            };
+
+            updateStatsUI();
+            renderSingleCard(index);
+
+            const totalCards = getCurrentItems().length;
+            const nextIndex = index + 1;
+            if (nextIndex < totalCards) {
+                const nextInput = document.getElementById(`input-word-${nextIndex}`);
+                if (nextInput && !state.answers[nextIndex]) {
+                    nextInput.focus();
+                }
+            }
+        }
+
+        // =========================================================================
+        // 6. ОТРИСОВКА ИНТЕРФЕЙСА (UI RENDERING)
+        // =========================================================================
+        function updateStatsUI() {
+            const statsPanel = document.getElementById('stats-panel');
+            const progressContainer = document.getElementById('progress-bar-container');
+            const retryTopBtn = document.getElementById('retry-mistakes-btn');
+            const retryFooterBtn = document.getElementById('retry-mistakes-footer-btn');
+            const exitMistakesBtn = document.getElementById('exit-mistakes-btn');
+
+            if (state.currentBlock === 0) {
+                statsPanel.classList.add('hidden');
+                progressContainer.classList.add('hidden');
+                retryTopBtn.classList.add('hidden');
+                retryFooterBtn.classList.add('hidden');
+                exitMistakesBtn.classList.add('hidden');
+                return;
+            }
+
+            statsPanel.classList.remove('hidden');
+            progressContainer.classList.remove('hidden');
+
+            const totalItems = getCurrentItems().length;
+            const entries = Object.values(state.answers);
+            const answeredCount = entries.length;
+            const correctCount = entries.filter(a => a.isCorrect).length;
+            const wrongCount = entries.filter(a => !a.isCorrect).length;
+
+            document.getElementById('stat-answered').innerHTML = `${answeredCount}<span class="text-slate-400 font-normal">/${totalItems}</span>`;
+            document.getElementById('stat-correct').textContent = correctCount;
+            document.getElementById('stat-wrong').textContent = wrongCount;
+
+            // Обновляем отображение кнопок работы над ошибками
+            if (wrongCount > 0) {
+                retryTopBtn.classList.remove('hidden');
+                retryFooterBtn.classList.remove('hidden');
+                document.getElementById('retry-mistakes-text').textContent = `Перепройти ошибки (${wrongCount})`;
+                document.getElementById('retry-mistakes-footer-text').textContent = `Перепройти только ошибки (${wrongCount})`;
+            } else {
+                retryTopBtn.classList.add('hidden');
+                retryFooterBtn.classList.add('hidden');
+            }
+
+            if (state.mistakesOnlyMode) {
+                exitMistakesBtn.classList.remove('hidden');
+            } else {
+                exitMistakesBtn.classList.add('hidden');
+            }
+
+            const pct = totalItems > 0 ? Math.round((answeredCount / totalItems) * 100) : 0;
+            document.getElementById('progress-label').textContent = state.mistakesOnlyMode
+                ? `Работа над ошибками (${totalItems} слов)`
+                : "Прогресс текущей двадцатки";
+            document.getElementById('progress-percent').textContent = `${pct}% (${answeredCount} из ${totalItems})`;
+            document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+            const mobileBadge = document.getElementById('mobile-score-badge');
+            mobileBadge.textContent = `Блок ${state.currentBlock}: ${correctCount}/${answeredCount}`;
+        }
+
+        function renderHeaderAndControls() {
+            const b = state.currentBlock;
+            const meta = BLOCK_META[b];
+
+            document.getElementById('block-badge').textContent = state.mistakesOnlyMode
+                ? `${meta.badge} • Работа над ошибками`
+                : meta.badge;
+            document.getElementById('block-level-tag').textContent = meta.level;
+            document.getElementById('block-title').textContent = state.mistakesOnlyMode
+                ? `Работа над ошибками: ${meta.title}`
+                : meta.title;
+            document.getElementById('block-description').textContent = state.mistakesOnlyMode
+                ? "Здесь собраны только те слова, в которых были допущены ошибки. Пройдите их заново для закрепления."
+                : meta.desc;
+
+            // Переключение между режимами "По порядку" и "Вперемешку"
+            const seqBtn = document.getElementById('mode-btn-seq');
+            const rndBtn = document.getElementById('mode-btn-rnd');
+            const batchWrapper = document.getElementById('batch-selector-wrapper');
+            const reshuffleBtn = document.getElementById('reshuffle-btn');
+
+            if (state.mode === 'sequential') {
+                seqBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm";
+                rndBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                batchWrapper.classList.remove('hidden');
+                reshuffleBtn.classList.add('hidden');
+            } else {
+                rndBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-indigo-700 shadow-sm";
+                seqBtn.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                batchWrapper.classList.add('hidden');
+                document.getElementById('reshuffle-btn').classList.remove('hidden');
+            }
+
+            // Подрежим выбора / ручного ввода для Блоков 3 и 4
+            const subModeWrapper = document.getElementById('submode-wrapper');
+            if (b === 3 || b === 4) {
+                subModeWrapper.classList.remove('hidden');
+                const chBtn = document.getElementById('submode-btn-choice');
+                const inBtn = document.getElementById('submode-btn-input');
+                if (state.synAntSubMode === 'choice') {
+                    chBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm";
+                    inBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold transition-all text-indigo-700 hover:bg-indigo-100";
+                } else {
+                    inBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm";
+                    chBtn.className = "px-3 py-1 rounded-lg text-xs font-semibold transition-all text-indigo-700 hover:bg-indigo-100";
+                }
+            } else {
+                subModeWrapper.classList.add('hidden');
+            }
+
+            // Заполнение выпадающего списка партий (1-15 по 20 слов)
+            const batchSelect = document.getElementById('batch-select');
+            batchSelect.innerHTML = '';
+            const totalBatches = Math.ceil(WORDS_B1_B2.length / 20);
+            for (let i = 0; i < totalBatches; i++) {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `Партия ${i + 1} (${i * 20 + 1}–${(i + 1) * 20})`;
+                if (i === state.batch) opt.selected = true;
+                batchSelect.appendChild(opt);
+            }
+
+            // Кнопки справа в панели управления
+            const blurBtn = document.getElementById('toggle-blur-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            if (b === 0) {
+                blurBtn.classList.remove('hidden');
+                resetBtn.classList.add('hidden');
+                document.getElementById('toggle-blur-text').textContent = state.hideTranslationsInBlock0
+                    ? "Показать слова B1–B2"
+                    : "Скрыть слова B1–B2";
+            } else {
+                blurBtn.classList.add('hidden');
+                resetBtn.classList.remove('hidden');
+            }
+
+            // Подсветка активной вкладки навигации
+            document.querySelectorAll('.nav-tab').forEach((tab, idx) => {
+                const badge = tab.querySelector('span:first-child');
+                if (idx === b) {
+                    tab.className = "nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow-sm";
+                    if (badge) badge.className = "w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-white/20 text-white";
+                } else {
+                    tab.className = "nav-tab shrink-0 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-100";
+                    if (badge) badge.className = "w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold bg-slate-200 text-slate-700";
+                }
+            });
+
+            // Нижняя панель перехода к следующему блоку
+            const nextBatchFooterBtn = document.getElementById('next-batch-footer-btn');
+            if (state.mistakesOnlyMode) {
+                nextBatchFooterBtn.classList.add('hidden');
+            } else {
+                nextBatchFooterBtn.classList.remove('hidden');
+            }
+            document.getElementById('cta-title').textContent = meta.ctaTitle;
+            document.getElementById('cta-subtitle').textContent = meta.ctaSub;
+            document.getElementById('next-block-btn-text').textContent = meta.nextBtnText;
+        }
+
+        // Генерация HTML одной карточки по индексу
+        function buildCardHTML(item, index) {
+            const b = state.currentBlock;
+            const ans = state.answers[index];
+            const totalItems = getCurrentItems().length;
+            const questionLabelPrefix = state.mistakesOnlyMode ? "Ошибка" : "Вопрос";
+            const taskLabelPrefix = state.mistakesOnlyMode ? "Ошибка" : "Задание";
+
+            // =================================================================
+            // БЛОК 0: ОЗНАКОМИТЕЛЬНЫЙ СЛОВАРЬ (Русский, B1-B2, Синоним A1-A2, Антоним A1-A2)
+            // =================================================================
+            if (b === 0) {
+                const blurClass = state.hideTranslationsInBlock0
+                    ? "blur-sm hover:blur-none focus:blur-none select-none cursor-pointer transition-all"
+                    : "";
+                return `
+                    <div id="card-${index}" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-sm hover:border-indigo-300 transition-all flex flex-col justify-between gap-3">
+                        <div class="flex items-start justify-between gap-4">
+                            <div class="flex items-start gap-3">
+                                <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                    ${item.id}
+                                </span>
+                                <div>
+                                    <div class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                                        ${item.ru}
+                                    </div>
+                                    <div class="text-xs text-slate-400 font-medium mt-0.5">
+                                        Часть речи: ${item.pos}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-base sm:text-lg font-extrabold text-indigo-600 ${blurClass}">
+                                    ${item.en}
+                                </div>
+                                <div class="text-xs font-mono text-slate-500 mt-0.5 ${blurClass}">
+                                    ${item.tr}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                <span class="font-semibold">Синоним (A1–A2):</span> ${item.syn_a1}
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200/60">
+                                <span class="font-semibold">Антоним (A1–A2):</span> ${item.ant_a1}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Определяем рамку карточки в зависимости от статуса ответа
+            let cardBorderClass = "border-slate-200/90";
+            if (ans) {
+                cardBorderClass = ans.isCorrect
+                    ? "border-emerald-400 bg-emerald-50/20"
+                    : "border-rose-400 bg-rose-50/20";
+            }
+
+            // Определяем, какой режим отображения задания нужен: 'choice' или 'input'
+            const isChoiceMode = (b === 1) || ((b === 3 || b === 4) && state.synAntSubMode === 'choice');
+
+            // Формируем заголовок и бейдж вопроса в зависимости от блока (1, 2, 3, 4)
+            let questionBadge = "";
+            let questionMainText = "";
+            let placeholderText = "Введите слово B1–B2 на английском...";
+
+            if (b === 1 || b === 2) {
+                questionBadge = `<span class="text-xs font-medium text-slate-400">Слово #${item.id} (${item.pos})</span>`;
+                questionMainText = item.ru;
+                placeholderText = "Введите перевод B1–B2 на английском...";
+            } else if (b === 3) {
+                questionBadge = `<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">Подберите синоним уровня B1–B2 • #${item.id}</span>`;
+                questionMainText = `
+                    <span class="text-xs uppercase tracking-wider text-slate-400 block mb-0.5">Слово уровня A1–A2 (${item.pos}):</span>
+                    <span class="text-indigo-950">${item.syn_a1}</span>
+                `;
+                placeholderText = "Введите синоним B1–B2 из Блока 0...";
+            } else if (b === 4) {
+                questionBadge = `<span class="text-xs font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md">Подберите антоним уровня B1–B2 • #${item.id}</span>`;
+                questionMainText = `
+                    <span class="text-xs uppercase tracking-wider text-slate-400 block mb-0.5">Слово уровня A1–A2 (${item.pos}):</span>
+                    <span class="text-indigo-950">${item.ant_a1}</span>
+                `;
+                placeholderText = "Введите антоним B1–B2 из Блока 0...";
+            }
+
+            // =================================================================
+            // РЕЖИМ ВЫБОРА ИЗ 4 ВАРИАНТОВ B1–B2 (Блок 1, Блок 3, Блок 4)
+            // =================================================================
+            if (isChoiceMode) {
+                const options = getOptionsForQuestion(item, index);
+
+                const buttonsHTML = options.map(opt => {
+                    let btnStyle = "bg-slate-50 hover:bg-indigo-50 hover:border-indigo-300 text-slate-800 border-slate-200";
+                    let iconHTML = "";
+
+                    if (ans) {
+                        const isThisCorrect = opt.toLowerCase() === ans.correctAnswer.toLowerCase();
+                        const isThisSelected = opt.toLowerCase() === ans.userAnswer.toLowerCase();
+
+                        if (isThisCorrect) {
+                            btnStyle = "bg-emerald-500 text-white border-emerald-600 font-bold shadow-sm";
+                            iconHTML = `<span class="ml-1.5">✓</span>`;
+                        } else if (isThisSelected && !ans.isCorrect) {
+                            btnStyle = "bg-rose-500 text-white border-rose-600 font-bold shadow-sm";
+                            iconHTML = `<span class="ml-1.5">✕</span>`;
+                        } else {
+                            btnStyle = "bg-slate-50 text-slate-400 border-slate-200 opacity-60";
+                        }
+                    }
+
+                    const disabledAttr = ans ? "disabled" : "";
+                    const safeOpt = opt.replace(/'/g, "\\'");
+
+                    return `
+                        <button
+                            type="button"
+                            ${disabledAttr}
+                            onclick="handleOptionSelect(${index}, '${safeOpt}')"
+                            class="w-full py-2.5 px-3.5 rounded-xl border text-sm font-semibold text-left transition-all flex items-center justify-between ${btnStyle} ${ans ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}"
+                        >
+                            <span>${opt}</span>
+                            ${iconHTML}
+                        </button>
+                    `;
+                }).join('');
+
+                let feedbackHTML = "";
+                if (ans) {
+                    if (ans.isCorrect) {
+                        feedbackHTML = `
+                            <div class="mt-3.5 p-2.5 rounded-xl bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2 animate-feedback">
+                                <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">✓</span>
+                                <span>Верно! Правильный ответ: <strong>${ans.correctExtra}</strong></span>
+                            </div>
+                        `;
+                    } else {
+                        feedbackHTML = `
+                            <div class="mt-3.5 p-3 rounded-xl bg-rose-100/90 border border-rose-300 text-rose-950 text-xs sm:text-sm flex items-start gap-2.5 animate-feedback">
+                                <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span>
+                                <div>
+                                    <div class="font-bold text-rose-800">Неверно (вы выбрали: «${ans.userAnswer}»)</div>
+                                    <div class="mt-0.5 text-slate-900">Правильный ответ: <strong class="text-emerald-700 font-extrabold underline decoration-emerald-400 underline-offset-2">${ans.correctExtra}</strong></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+
+                return `
+                    <div id="card-${index}" class="bg-white rounded-2xl p-4 sm:p-5 border ${cardBorderClass} shadow-sm transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="text-xs font-bold text-slate-400">${questionLabelPrefix} ${index + 1} из ${totalItems}</span>
+                                ${questionBadge}
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900 mb-3.5">
+                                ${questionMainText}
+                            </h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                ${buttonsHTML}
+                            </div>
+                        </div>
+                        ${feedbackHTML}
+                    </div>
+                `;
+            }
+
+            // =================================================================
+            // РЕЖИМ РУЧНОГО ВВОДА С КЛАВИАТУРЫ B1–B2 (Блок 2 и подрежим Блоков 3–4)
+            // =================================================================
+            let inputStyle = "border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200";
+            let inputValue = "";
+            let disabledAttr = "";
+
+            if (ans) {
+                disabledAttr = "disabled";
+                inputValue = ans.userAnswer;
+                inputStyle = ans.isCorrect
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold"
+                    : "border-rose-500 bg-rose-50 text-rose-900 font-bold line-through";
+            }
+
+            let feedbackHTML = "";
+            if (ans) {
+                if (ans.isCorrect) {
+                    feedbackHTML = `
+                        <div class="mt-3 p-2.5 rounded-xl bg-emerald-100/80 border border-emerald-300 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2 animate-feedback">
+                            <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0">✓</span>
+                            <span>Отлично! Верно: <strong>${ans.correctExtra}</strong></span>
+                        </div>
+                    `;
+                } else {
+                    feedbackHTML = `
+                        <div class="mt-3 p-3 rounded-xl bg-rose-100/90 border border-rose-300 text-rose-950 text-xs sm:text-sm flex items-start gap-2.5 animate-feedback">
+                            <span class="w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">!</span>
+                            <div>
+                                <div class="font-bold text-rose-800">Ошибка в ответе</div>
+                                <div class="mt-0.5 text-slate-900">Правильный ответ: <strong class="text-emerald-700 font-extrabold text-base">${ans.correctExtra}</strong></div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+
+            return `
+                <div id="card-${index}" class="bg-white rounded-2xl p-4 sm:p-5 border ${cardBorderClass} shadow-sm transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-xs font-bold text-slate-400">${taskLabelPrefix} ${index + 1} из ${totalItems}</span>
+                            ${questionBadge}
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">
+                            ${questionMainText}
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <input
+                                id="input-word-${index}"
+                                type="text"
+                                autocomplete="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                value="${inputValue.replace(/"/g, '&quot;')}"
+                                ${disabledAttr}
+                                onkeydown="if(event.key === 'Enter') handleTextSubmit(${index})"
+                                placeholder="${placeholderText}"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl border text-sm font-medium outline-none transition-all ${inputStyle}"
+                            />
+                            <button
+                                type="button"
+                                ${disabledAttr}
+                                onclick="handleTextSubmit(${index})"
+                                class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-all shrink-0 ${ans ? 'bg-slate-200 text-slate-500 cursor-default' : 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer'}"
+                            >
+                                Проверить
+                            </button>
+                        </div>
+                    </div>
+                    ${feedbackHTML}
+                </div>
+            `;
+        }
+
+        // Точечное обновление одной карточки при ответе (без перерисовки всей страницы)
+        function renderSingleCard(index) {
+            const items = getCurrentItems();
+            const cardEl = document.getElementById(`card-${index}`);
+            if (cardEl && items[index]) {
+                cardEl.outerHTML = buildCardHTML(items[index], index);
+            }
+        }
+
+        // Полная отрисовка текущего блока
+        function renderApp() {
+            renderHeaderAndControls();
+            updateStatsUI();
+
+            const items = getCurrentItems();
+            const container = document.getElementById('cards-container');
+            container.innerHTML = items.map((item, idx) => buildCardHTML(item, idx)).join('');
+
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderApp();
+        });
+    </script>
+</body>
+</html>
